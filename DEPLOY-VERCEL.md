@@ -135,34 +135,49 @@ membuat image FrankenPHP.
 
 ## 6. Migrasi dan data awal
 
-Vercel **tidak menjalankan migrasi otomatis**. Jalankan dari komputer Anda
-terhadap database eksternal (jangan ke database lokal XAMPP):
+Vercel **tidak menjalankan migrasi otomatis**. Karena itu migrasi dijalankan
+dari komputer Anda **terhadap database eksternal** (bukan database XAMPP lokal).
+
+Cara aman: buat file `.env.production` di folder proyek (file ini sudah
+di-*ignore* Git, jadi password tidak akan ter-upload). Isinya hanya kredensial
+database produksi:
+
+```dotenv
+APP_ENV=production
+APP_KEY=base64:ISI_HASIL_KEY_GENERATE_DI_LANGKAH_2
+APP_DEBUG=false
+APP_URL=https://nama-project.vercel.app
+
+DB_CONNECTION=mysql
+DB_HOST=HOST_DATABASE
+DB_PORT=3306
+DB_DATABASE=NAMA_DATABASE
+DB_USERNAME=USER_DATABASE
+DB_PASSWORD=PASSWORD_DATABASE
+
+INITIAL_ADMIN_NAME="Admin Dapur"
+INITIAL_ADMIN_EMAIL="admin@example.com"
+INITIAL_ADMIN_PASSWORD="GANTI_DENGAN_PASSWORD_KUAT_MIN_12"
+```
+
+Lalu jalankan (perhatikan `--env=production`, sehingga Laravel membaca
+`.env.production` dan **tidak menyentuh database lokal**):
 
 ```powershell
-$env:APP_ENV="production"
-$env:DB_CONNECTION="mysql"
-$env:DB_HOST="HOST_DATABASE"
-$env:DB_PORT="3306"
-$env:DB_DATABASE="NAMA_DATABASE"
-$env:DB_USERNAME="USER_DATABASE"
-$env:DB_PASSWORD="PASSWORD_DATABASE"
-$env:INITIAL_ADMIN_NAME="Admin Dapur"
-$env:INITIAL_ADMIN_EMAIL="admin@example.com"
-$env:INITIAL_ADMIN_PASSWORD="GANTI_DENGAN_PASSWORD_KUAT_MIN_12"
-
 & C:\xampp\php\php.exe artisan config:clear
-& C:\xampp\php\php.exe artisan migrate --force
-& C:\xampp\php\php.exe artisan db:seed --class=AdminUserSeeder --force
-& C:\xampp\php\php.exe artisan db:seed --class=SettingSeeder --force
-& C:\xampp\php\php.exe artisan db:seed --class=CategorySeeder --force
-& C:\xampp\php\php.exe artisan db:seed --class=ProductSeeder --force
-& C:\xampp\php\php.exe artisan db:seed --class=DeliveryAreaSeeder --force
-& C:\xampp\php\php.exe artisan db:seed --class=VoucherSeeder --force
-& C:\xampp\php\php.exe artisan db:seed --class=BankAccountSeeder --force
+& C:\xampp\php\php.exe artisan migrate --force --env=production
+& C:\xampp\php\php.exe artisan db:seed --class=AdminUserSeeder --force --env=production
+& C:\xampp\php\php.exe artisan db:seed --class=SettingSeeder --force --env=production
+& C:\xampp\php\php.exe artisan db:seed --class=CategorySeeder --force --env=production
+& C:\xampp\php\php.exe artisan db:seed --class=ProductSeeder --force --env=production
+& C:\xampp\php\php.exe artisan db:seed --class=DeliveryAreaSeeder --force --env=production
+& C:\xampp\php\php.exe artisan db:seed --class=VoucherSeeder --force --env=production
+& C:\xampp\php\php.exe artisan db:seed --class=BankAccountSeeder --force --env=production
 ```
 
 **Jangan** menjalankan `DatabaseSeeder` di produksi karena termasuk
 `CustomerDemoSeeder` (akun demo). Ganti email/password admin dengan milik Anda.
+Setelah selesai, file `.env.production` boleh dihapus dari komputer.
 
 Setelah itu buka:
 
@@ -200,3 +215,23 @@ Untuk produksi jangka panjang, dua pekerjaan lanjutan yang disarankan:
 Kalau ingin lebih sederhana dan upload tetap permanen, shared hosting PHP
 dengan MySQL (mis. Niagahoster/Rumahweb/Domainesia) adalah pilihan yang lebih
 sedikit perubahan.
+
+---
+
+## 9. Troubleshooting
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Build gagal di tahap `composer install` | `composer.lock` tidak cocok dengan `composer.json` | Jalankan `composer update --lock` lokal, commit, push |
+| Halaman 502 | Container tidak mendengar `PORT` | Pastikan `Caddyfile` masih memakai `:{$PORT:80}` |
+| "No application encryption key has been specified" | `APP_KEY` belum diisi | Tambahkan di Environment Variables, lalu **Redeploy** |
+| "could not find driver" / koneksi DB gagal | Ekstensi atau kredensial salah | `pdo_mysql` sudah di-install di `Dockerfile`; cek ulang host/port/user/password (banyak penyedia butuh SSL) |
+| Tabel tidak ditemukan (`1146`) | Migrasi belum dijalankan | Ulangi langkah 6 terhadap database eksternal |
+| Login berhasil lalu logout sendiri | Cookie tidak terkirim | Set `APP_URL` sesuai domain asli dan `SESSION_SECURE_COOKIE=true`, lalu Redeploy |
+| Gambar tidak tampil | File upload hilang setelah restart | Ini keterbatasan Vercel; lihat bagian 8 |
+
+### Kalau build Docker gagal terus
+
+Alternatif tanpa Docker: hapus `Dockerfile`, `Caddyfile`, `vercel.json`, lalu
+deploy ke shared hosting / Railway / Render. Panduan umum ada di
+`DEPLOYMENT.md`.
