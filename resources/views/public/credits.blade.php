@@ -43,7 +43,7 @@
                     </table>
                 </div>
                 <p class="text-muted" style="margin-bottom:0;font-size:.85rem">
-                    Lisensi CC BY dan CC BY-SA mewajibkan pencantuman nama pemilik dan lisensi seperti di atas. Tidak ada perubahan hak atas foto asli.
+                    Lisensi CC BY dan CC BY-SA mewajibkan pencantuman nama pemilik dan lisensi seperti di atas. Foto diperkecil ukurannya agar ringan diakses; versi modifikasi tetap mengikuti lisensi aslinya.
                 </p>
             </div>
         </div>

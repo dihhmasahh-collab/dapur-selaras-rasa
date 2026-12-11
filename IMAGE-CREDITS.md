@@ -24,5 +24,7 @@ Catatan lisensi:
 - **CC BY** dan **CC BY-SA** mewajibkan pencantuman nama pemilik dan lisensi.
   Atribusi sudah ditampilkan di halaman `/kredit-foto` dan berkas ini.
 - Foto boleh dipakai untuk keperluan komersial selama atribusi dipertahankan.
+- Foto diperkecil ukurannya (resize) agar ringan diakses web; versi modifikasi
+  tetap mengikuti lisensi aslinya.
 - Saat foto asli produk sudah tersedia, ganti berkas `product-01.jpg` … `product-12.jpg`
   di `storage/app/public/products/` dan hapus entri terkait dari halaman kredit.
