@@ -28,6 +28,7 @@ use App\Http\Controllers\Admin\VoucherController as AdminVoucherController;
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ContactController;
+use App\Http\Controllers\CreditsController;
 use App\Http\Controllers\Customer\AddressController;
 use App\Http\Controllers\Customer\CartController;
 use App\Http\Controllers\Customer\CheckoutController;
@@ -63,6 +64,7 @@ Route::get('/galeri', [GalleryController::class, 'index'])->name('gallery.index'
 Route::get('/faq', [FaqController::class, 'index'])->name('faq.index');
 Route::get('/testimoni', [TestimonialController::class, 'index'])->name('testimonials.index');
 Route::get('/kontak', [ContactController::class, 'index'])->name('contact.index');
+Route::get('/kredit-foto', [CreditsController::class, 'index'])->name('credits.index');
 
 /*
 |--------------------------------------------------------------------------

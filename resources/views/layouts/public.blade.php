@@ -151,7 +151,11 @@
         </div>
         <div class="footer-bottom">
             <span>&copy; {{ now()->year }} {{ $__storeName }}. Semua hak dilindungi.</span>
-            <span>Catering rumahan dengan bahan pilihan.</span>
+            <span>
+                Catering rumahan dengan bahan pilihan.
+                &middot;
+                <a href="{{ route('credits.index') }}" style="color:inherit;text-decoration:underline">Kredit Foto</a>
+            </span>
         </div>
     </div>
 </footer>
