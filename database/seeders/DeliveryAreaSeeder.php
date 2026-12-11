@@ -9,21 +9,25 @@ class DeliveryAreaSeeder extends Seeder
 {
     public function run(): void
     {
-        // DATA DUMMY ONGKIR UNTUK DEMO
         $areas = [
             [
-                'name' => 'Zona 1 - Dekat',
+                'name' => 'Cibubur & Sekitar',
                 'shipping_cost' => 10000,
                 'is_active' => true,
             ],
             [
-                'name' => 'Zona 2 - Menengah',
+                'name' => 'Jakarta Timur (Ciracas, Cipayung, Pondok Gede)',
                 'shipping_cost' => 15000,
                 'is_active' => true,
             ],
             [
-                'name' => 'Zona 3 - Jauh',
+                'name' => 'Depok & Bekasi',
                 'shipping_cost' => 20000,
+                'is_active' => true,
+            ],
+            [
+                'name' => 'Jakarta Pusat, Selatan, Barat & Utara',
+                'shipping_cost' => 30000,
                 'is_active' => true,
             ],
         ];
