@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
             ProductImageSeeder::class,
             GallerySeeder::class,
             FaqSeeder::class,
+            TestimonialSeeder::class,
             DeliveryAreaSeeder::class,
             VoucherSeeder::class,
             BankAccountSeeder::class,
