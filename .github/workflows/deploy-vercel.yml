@@ -1,0 +1,50 @@
+name: Deploy ke Vercel
+
+# Setiap push ke main -> build container + deploy production.
+# Butuh secret repo VERCEL_TOKEN (classic token dari https://vercel.com/account/tokens).
+# Kalau secret belum ada, job dilewati dengan aman (tidak merah).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Cek VERCEL_TOKEN
+        id: cek
+        env:
+          TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Deploy dilewati::Secret VERCEL_TOKEN belum diisi. Tambahkan di Settings -> Secrets and variables -> Actions."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout
+        if: steps.cek.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        if: steps.cek.outputs.ready == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Deploy production
+        if: steps.cek.outputs.ready == 'true'
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          mkdir -p .vercel
+          printf '%s' '{"projectId":"prj_WlLOHb2GSz94BKGwD3Nq2HFkMtgA","orgId":"team_2TaC91EggFYw55frK2mm14GU","projectName":"dapur-selaras-rasa"}' > .vercel/project.json
+          npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN" --scope dimas-54d1
