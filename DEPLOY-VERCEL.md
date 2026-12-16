@@ -13,6 +13,10 @@
 >
 > Perintah deploy ulang: `npx vercel deploy --prod --scope dimas-54d1`
 > (build container ±2-3 menit).
+>
+> **Auto-deploy aktif:** setiap `git push` ke `main` dideploy otomatis oleh
+> GitHub Actions (`.github/workflows/deploy-vercel.yml`, secret `VERCEL_TOKEN`).
+> Pantau di tab **Actions** repo, build ±40 detik–3 menit.
 
 
 Panduan ini memakai **Docker + FrankenPHP** (cara resmi Vercel untuk Laravel).
