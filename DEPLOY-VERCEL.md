@@ -1,5 +1,20 @@
 # Deploy Dapur Selaras Rasa ke Vercel
 
+> **Status: sudah live → https://dapur-selaras-rasa.vercel.app**
+> (project Vercel `dapur-selaras-rasa`, scope tim `dimas-54d1`)
+>
+> Deploy saat ini memakai **SQLite yang ikut di dalam image**
+> (`database/prod.sqlite`, sudah terisi migrasi + seeder). Artinya:
+> - Semua halaman publik, login, admin panel, dan checkout **berjalan**.
+> - Data yang ditulis (pesanan, user baru, upload bukti bayar) **hilang saat
+>   container di-restart / deploy ulang**, karena filesystem Vercel sementara.
+> - Untuk data permanen, ganti ke MySQL eksternal: isi `DB_CONNECTION=mysql`
+>   dkk. di Environment Variables lalu redeploy (lihat langkah 1 & 5 di bawah).
+>
+> Perintah deploy ulang: `npx vercel deploy --prod --scope dimas-54d1`
+> (build container ±2-3 menit).
+
+
 Panduan ini memakai **Docker + FrankenPHP** (cara resmi Vercel untuk Laravel).
 Konfigurasi yang sudah disiapkan: `Dockerfile`, `Caddyfile`, `vercel.json`,
 `.dockerignore`.
