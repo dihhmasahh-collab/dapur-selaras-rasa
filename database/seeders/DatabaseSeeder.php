@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             DeliveryAreaSeeder::class,
             VoucherSeeder::class,
             BankAccountSeeder::class,
+            ReviewDemoSeeder::class,
             CustomerDemoSeeder::class,
         ]);
     }
