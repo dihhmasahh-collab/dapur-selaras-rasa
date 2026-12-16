@@ -9,8 +9,9 @@ class SettingSeeder extends Seeder
 {
     public function run(): void
     {
-        // Data kontak pribadi (WhatsApp, email, alamat) sengaja dibiarkan kosong.
-        // Isi melalui panel admin agar tidak tersimpan di repositori publik.
+        // DATA KONTAK DUMMY UNTUK DEMO KULIAH.
+        // Nomor/email/alamat di bawah BUKAN data asli; ganti lewat panel admin
+        // (Pengaturan) bila ingin memakai kontak sungguhan.
         $settings = [
             [
                 'key' => 'store_name',
@@ -32,25 +33,25 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'whatsapp_number',
-                'value' => null,
+                'value' => '6281234567890',
                 'group' => 'contact',
                 'type' => 'string',
             ],
             [
                 'key' => 'contact_email',
-                'value' => null,
+                'value' => 'halo@daparselarasrasa.id',
                 'group' => 'contact',
                 'type' => 'string',
             ],
             [
                 'key' => 'business_address',
-                'value' => null,
+                'value' => 'Jl. Merdeka No. 123, Kel. Bintang, Kec. Rangkui, Pangkalpinang, Bangka Belitung 33142 (alamat dummy)',
                 'group' => 'contact',
                 'type' => 'text',
             ],
             [
                 'key' => 'instagram_url',
-                'value' => null,
+                'value' => 'https://www.instagram.com/daparselarasrasa',
                 'group' => 'contact',
                 'type' => 'string',
             ],
