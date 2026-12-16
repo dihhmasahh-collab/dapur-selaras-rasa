@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -24,7 +25,11 @@ return new class extends Migration
             $table->softDeletes();
 
             $table->index(['category_id', 'is_active']);
-            $table->fullText(['name', 'description']);
+
+            // Sebagian driver (mis. SQLite) tidak mendukung fulltext index.
+            if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb', 'pgsql'], true)) {
+                $table->fullText(['name', 'description']);
+            }
         });
     }
 
