@@ -204,6 +204,38 @@ Setelah itu buka:
 
 ## 7. Setelah deploy
 
+### Auto-deploy dari GitHub (pilih salah satu)
+
+**A. GitHub Actions (sudah terpasang, tinggal 1 secret)**
+
+Workflow `.github/workflows/deploy-vercel.yml` jalan tiap push ke `main`.
+Yang perlu dilakukan sekali saja:
+
+1. Buka <https://vercel.com/account/tokens> → **Create Token**
+   (scope: team `Dimas`/`dimas-54d1`, expiration bebas).
+2. Salin token, tambahkan sebagai secret repo:
+   ```powershell
+   gh secret set VERCEL_TOKEN --repo dihhmasahh-collab/dapur-selaras-rasa
+   ```
+   (atau lewat GitHub → Settings → Secrets and variables → Actions →
+   New repository secret, nama `VERCEL_TOKEN`).
+3. Push apa saja ke `main`. Cek progres di tab **Actions** → *Deploy ke Vercel*.
+
+Selama secret belum ada, workflow hanya dilewati tanpa error.
+
+**B. Integrasi Git bawaan Vercel (butuh klik dashboard sekali)**
+
+Vercel CLI menolak `vercel git connect` sampai akun Vercel punya GitHub login
+connection:
+<https://vercel.com/account/settings/connections> → **Connect GitHub**.
+Setelah itu jalankan:
+
+```powershell
+npx vercel git connect --scope dimas-54d1
+```
+
+Hasilnya: push → deploy otomatis, plus preview deployment untuk Pull Request.
+
 - Setiap `git push` ke `main` akan otomatis deploy ulang.
 - Cek log runtime di **Vercel → Project → Logs**.
 - Untuk mengubah env, edit di dashboard lalu **Redeploy**.
