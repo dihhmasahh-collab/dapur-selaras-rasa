@@ -26,9 +26,4 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
-
-.vercel
-.env.local
-
-# catatan lokal berisi kredensial
-DEPLOY-NOTES-PRIVATE.md
+.local-notes

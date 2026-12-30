@@ -29,6 +29,7 @@
                 <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
                 Ingat saya
             </label>
+            <a href="{{ route('password.request') }}" class="font-semibold" style="font-size:.875rem">Lupa password?</a>
         </div>
 
         <button type="submit" class="btn btn-primary btn-block btn-lg">Masuk</button>
@@ -36,5 +37,8 @@
 
     <p class="auth-switch">
         Belum punya akun? <a href="{{ route('register') }}" class="font-semibold">Daftar sekarang</a>
+    </p>
+    <p class="auth-switch" style="margin-top:.25rem">
+        Pengelola toko? <a href="{{ route('admin.login') }}" class="font-semibold">Masuk sebagai admin</a>
     </p>
 @endsection

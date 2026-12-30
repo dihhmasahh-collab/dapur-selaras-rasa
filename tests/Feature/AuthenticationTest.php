@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Customer;
 use App\Models\User;
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Password;
 use Tests\Feature\Concerns\BuildsShopData;
 
 class AuthenticationTest extends FeatureTestCase
@@ -121,5 +124,102 @@ class AuthenticationTest extends FeatureTestCase
 
         $this->actingAs($user)->post(route('logout'))->assertRedirect(route('home'));
         $this->assertGuest();
+    }
+
+    public function test_admin_login_page_is_accessible(): void
+    {
+        $this->get(route('admin.login'))->assertOk()->assertSee('Masuk sebagai admin');
+    }
+
+    public function test_admin_can_login_through_admin_page(): void
+    {
+        $admin = $this->adminUser([
+            'email' => 'panel.admin@example.com',
+            'password' => Hash::make('password123'),
+        ]);
+
+        $this->post(route('admin.login.store'), [
+            'email' => 'panel.admin@example.com',
+            'password' => 'password123',
+        ])->assertRedirect(route('admin.dashboard'));
+
+        $this->assertAuthenticatedAs($admin);
+    }
+
+    public function test_customer_cannot_login_through_admin_page(): void
+    {
+        $this->customerUser([
+            'email' => 'bukan.admin@example.com',
+            'password' => Hash::make('password123'),
+        ]);
+
+        $this->post(route('admin.login.store'), [
+            'email' => 'bukan.admin@example.com',
+            'password' => 'password123',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_forgot_password_page_is_accessible(): void
+    {
+        $this->get(route('password.request'))->assertOk()->assertSee('Lupa password');
+    }
+
+    public function test_admin_can_request_password_reset_link(): void
+    {
+        Notification::fake();
+
+        $admin = $this->adminUser(['email' => 'lupa.admin@example.com']);
+
+        $this->post(route('password.email'), ['email' => 'lupa.admin@example.com'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success');
+
+        Notification::assertSentTo($admin, ResetPasswordNotification::class);
+    }
+
+    public function test_unknown_email_still_gets_generic_success_message(): void
+    {
+        Notification::fake();
+
+        $this->post(route('password.email'), ['email' => 'tidak.ada@example.com'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success');
+
+        Notification::assertNothingSent();
+    }
+
+    public function test_password_can_be_reset_with_valid_token(): void
+    {
+        $user = $this->customerUser(['email' => 'reset.user@example.com']);
+        $token = Password::broker()->createToken($user);
+
+        $this->get(route('password.reset', ['token' => $token, 'email' => $user->email]))
+            ->assertOk()
+            ->assertSee('Atur ulang password');
+
+        $this->post(route('password.update'), [
+            'token' => $token,
+            'email' => $user->email,
+            'password' => 'Passwordbaru123',
+            'password_confirmation' => 'Passwordbaru123',
+        ])->assertRedirect(route('login'));
+
+        $this->assertTrue(Hash::check('Passwordbaru123', $user->fresh()->password));
+    }
+
+    public function test_password_reset_fails_with_invalid_token(): void
+    {
+        $user = $this->customerUser(['email' => 'reset.invalid@example.com']);
+
+        $this->post(route('password.update'), [
+            'token' => 'token-palsu',
+            'email' => $user->email,
+            'password' => 'Passwordbaru123',
+            'password_confirmation' => 'Passwordbaru123',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertFalse(Hash::check('Passwordbaru123', $user->fresh()->password));
     }
 }
