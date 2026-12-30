@@ -38,6 +38,14 @@ done < .env.production
 
 export APP_ENV=production
 
+# Path CA di .env.production menunjuk ke dalam container (/app/...), bukan lokal.
+# Untuk eksekusi dari komputer ini, arahkan ke salinan lokal docker/certs/ca.pem.
+if [ -f docker/certs/ca.pem ]; then
+  export MYSQL_ATTR_SSL_CA="$(pwd -W 2>/dev/null || pwd)/docker/certs/ca.pem"
+else
+  unset MYSQL_ATTR_SSL_CA || true
+fi
+
 cmd="${1:-test}"
 case "$cmd" in
   test)
