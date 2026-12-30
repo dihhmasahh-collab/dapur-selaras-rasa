@@ -286,3 +286,71 @@ sedikit perubahan.
 Alternatif tanpa Docker: hapus `Dockerfile`, `Caddyfile`, `vercel.json`, lalu
 deploy ke shared hosting / Railway / Render. Panduan umum ada di
 `DEPLOYMENT.md`.
+
+---
+
+## 10. Status produksi saat ini (diperbarui)
+
+Ringkasan konfigurasi yang sedang aktif di Vercel:
+
+| Komponen | Nilai |
+|---|---|
+| URL publik | `https://dapur-selaras-rasa.vercel.app` |
+| Login admin | `/admin/masuk` (halaman khusus admin) |
+| Login pelanggan | `/masuk` |
+| Lupa password | `/lupa-password` → tautan email → `/reset-password/{token}` |
+| Database | MySQL online di **freedb.tech** (`sql.freedb.tech:3306`) |
+| TLS database | CA cert di `docker/certs/ca.pem`, env `MYSQL_ATTR_SSL_CA=/app/docker/certs/ca.pem` |
+| Migrasi + seed | dijalankan dari komputer lewat `scripts/prod-db.sh` |
+
+### Environment Variables Vercel yang terpasang
+
+```
+DB_CONNECTION=mysql
+DB_HOST=sql.freedb.tech
+DB_PORT=3306
+DB_DATABASE=freedb_eAwaLHEB
+DB_USERNAME=u_b6xNvJ
+DB_PASSWORD=<rahasia>
+MYSQL_ATTR_SSL_CA=/app/docker/certs/ca.pem
+```
+
+Nilai rahasia tidak ditulis di dokumen ini. Simpan di
+`.local-notes/DEPLOY-NOTES-PRIVATE.md` (di-ignore Git).
+
+### Script bantu
+
+```bash
+bash scripts/prod-db.sh test        # cek koneksi MySQL online
+bash scripts/prod-db.sh migrate     # jalankan migrasi
+bash scripts/prod-db.sh seed        # isi data katalog + admin
+bash scripts/prod-db.sh seed-admin  # hanya akun admin
+bash scripts/vercel-env-push.sh     # kirim env DB_* / MAIL_* ke Vercel
+```
+
+### Belum selesai (besok dilanjutkan)
+
+Pengiriman email lupa password butuh SMTP. Sampai `MAIL_*` diisi, tautan reset
+hanya ditulis ke log Vercel (mailer `log`). Yang perlu ditambahkan:
+
+```
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtp
+MAIL_HOST=smtp.gmail.com        # atau smtp-relay.brevo.com
+MAIL_PORT=587
+MAIL_USERNAME=<akun pengirim>
+MAIL_PASSWORD=<app password / smtp key>
+MAIL_FROM_ADDRESS=<alamat pengirim terverifikasi>
+MAIL_FROM_NAME="Dapur Selaras Rasa"
+```
+
+Setelah ditempel: `bash scripts/vercel-env-push.sh --deploy`, lalu uji
+`POST /lupa-password` dengan email admin.
+
+### Catatan penting
+
+- Paket gratis freedb.tech menghapus database **30 hari** setelah dibuat.
+  Untuk permanen perlu paket Pro ($5/bln, host `pro.freedb.tech`) — cukup
+  ganti env `DB_HOST` lalu deploy ulang.
+- Upload gambar/bukti bayar masih hilang saat redeploy (filesystem container
+  sementara). Perlu object storage (S3 / Cloudflare R2 / Vercel Blob).
