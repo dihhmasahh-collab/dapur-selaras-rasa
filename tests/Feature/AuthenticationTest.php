@@ -166,6 +166,17 @@ class AuthenticationTest extends FeatureTestCase
         $this->get(route('password.request'))->assertOk()->assertSee('Lupa password');
     }
 
+    public function test_reset_password_email_body_renders_correctly(): void
+    {
+        $user = $this->adminUser(['name' => 'Admin Dapur', 'email' => 'email.admin@example.com']);
+
+        $mail = (new ResetPasswordNotification('contoh-token'))->toMail($user)->render();
+
+        $this->assertStringContainsString('Atur Ulang Password', $mail);
+        $this->assertStringContainsString('contoh-token', $mail);
+        $this->assertStringContainsString('Admin Dapur', $mail);
+    }
+
     public function test_admin_can_request_password_reset_link(): void
     {
         Notification::fake();
